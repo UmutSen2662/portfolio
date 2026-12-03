@@ -9,7 +9,13 @@ import sitemap from "@astrojs/sitemap";
 // https://astro.build/config
 export default defineConfig({
   site: "https://umutsen.dev",
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap({
+      // The root path is only a redirect to /en/.
+      filter: (page) => new URL(page).pathname !== "/",
+    }),
+  ],
   i18n: {
     defaultLocale: "en",
     locales: ["en", "tr"],
