@@ -1,4 +1,5 @@
 ---
+import "@fontsource-variable/atkinson-hyperlegible-next";
 import "@/styles/global.css";
 import { ClientRouter } from "astro:transitions";
 
@@ -9,15 +10,15 @@ interface Props {
   image?: string;
 }
 const {
-  title = "Umut Şen | Full Stack Engineer",
-  description = "Portfolio of Umut Şen - Full Stack Engineer specializing in React, Node.js, and modern web technologies. View my projects and experience.",
+  title = "Umut Şen | Full-Stack Engineer",
+  description = "Portfolio of Umut Şen, a full-stack engineer building web apps with React, TypeScript, Node, and Bun. Projects, experience, and contact.",
   lang = "en",
-  image = "/favicon.svg",
+  image = "/og-image.png",
 } = Astro.props;
-const canonicalURL = new URL(
-  Astro.url.pathname,
-  Astro.site || Astro.url.origin,
-);
+const siteURL = Astro.site || Astro.url.origin;
+const canonicalURL = new URL(Astro.url.pathname, siteURL);
+const imageURL = new URL(image, siteURL);
+const alternateLang = lang === "en" ? "tr" : "en";
 ---
 
 <!doctype html>
@@ -29,39 +30,36 @@ const canonicalURL = new URL(
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#050607" />
 
     <!-- OpenGraph / Facebook -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={Astro.url} />
+    <meta property="og:site_name" content="Umut Şen" />
+    <meta property="og:url" content={canonicalURL.href} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={new URL(image, Astro.url)} />
+    <meta property="og:image" content={imageURL.href} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Umut Şen — Full-Stack Engineer" />
+    <meta property="og:locale" content={lang === "en" ? "en_US" : "tr_TR"} />
+    <meta property="og:locale:alternate" content={alternateLang === "en" ? "en_US" : "tr_TR"} />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content={Astro.url} />
-    <meta property="twitter:title" content={title} />
-    <meta property="twitter:description" content={description} />
-    <meta property="twitter:image" content={new URL(image, Astro.url)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonicalURL.href} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageURL.href} />
+    <meta name="twitter:image:alt" content="Umut Şen — Full-Stack Engineer" />
 
     <link rel="canonical" href={canonicalURL.href} />
 
     <!-- Alternate language links for SEO (must be absolute URLs) -->
-    <link
-      rel="alternate"
-      hreflang="en"
-      href={new URL("/en/", Astro.site || Astro.url.origin).href}
-    />
-    <link
-      rel="alternate"
-      hreflang="tr"
-      href={new URL("/tr/", Astro.site || Astro.url.origin).href}
-    />
-    <link
-      rel="alternate"
-      hreflang="x-default"
-      href={new URL("/en/", Astro.site || Astro.url.origin).href}
-    />
+    <link rel="alternate" hreflang="en" href={new URL("/en/", siteURL).href} />
+    <link rel="alternate" hreflang="tr" href={new URL("/tr/", siteURL).href} />
+    <link rel="alternate" hreflang="x-default" href={new URL("/en/", siteURL).href} />
 
     <ClientRouter />
     <title>{title}</title>
@@ -70,7 +68,8 @@ const canonicalURL = new URL(
     <script
       defer
       src="https://umami.umutsen.dev/script.js"
-      data-website-id="72bef2d6-83bb-4c7e-b7f3-0d479dbd7bd8"></script>
+      data-website-id="72bef2d6-83bb-4c7e-b7f3-0d479dbd7bd8"
+    ></script>
   </head>
   <body>
     <slot />

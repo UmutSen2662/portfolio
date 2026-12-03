@@ -1,18 +1,18 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig } from "astro/config";
 
-import react from '@astrojs/react';
-import tailwindcss from '@tailwindcss/vite';
+import react from "@astrojs/react";
+import tailwindcss from "@tailwindcss/vite";
 
-import sitemap from '@astrojs/sitemap';
+import sitemap from "@astrojs/sitemap";
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://umutsen.dev', 
+  site: "https://umutsen.dev",
   integrations: [react(), sitemap()],
   i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'tr'],
+    defaultLocale: "en",
+    locales: ["en", "tr"],
     routing: {
       prefixDefaultLocale: true, // /en/... and /tr/...
     },
@@ -21,8 +21,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
     resolve: {
       alias: {
-        '@': '/src',
+        "@": "/src",
       },
     },
-  }
+  },
 });

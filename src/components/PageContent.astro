@@ -1,21 +1,35 @@
 ---
 // src/components/PageContent.astro
-import Layout from '@/layouts/Layout.astro';
-import Navbar from '@/components/layout/Navbar.astro';
-import Hero from '@/components/sections/Hero.astro';
-import Education from '@/components/sections/Education/Education.astro';
-import Experience from '@/components/sections/Experience/Experience.astro';
-import { Projects } from '@/components/sections/Projects/Projects';
-import Footer from '@/components/layout/Footer.astro';
-import { InteractiveBackground } from '@/components/layout/InteractiveBackground';
-import { BackToTop } from '@/components/layout/BackToTop';
+import Layout from "@/layouts/Layout.astro";
+import Navbar from "@/components/layout/Navbar.astro";
+import Hero from "@/components/sections/Hero.astro";
+import Education from "@/components/sections/Education/Education.astro";
+import Experience from "@/components/sections/Experience/Experience.astro";
+import { Projects } from "@/components/sections/Projects/Projects";
+import Footer from "@/components/layout/Footer.astro";
+import { InteractiveBackground } from "@/components/layout/InteractiveBackground";
+import { BackToTop } from "@/components/layout/BackToTop";
 
 interface Props {
-  lang: 'en' | 'tr';
+  lang: "en" | "tr";
 }
 const { lang } = Astro.props;
+
+const meta =
+  lang === "en"
+    ? {
+        title: "Umut Şen | Full-Stack Engineer",
+        description:
+          "Portfolio of Umut Şen, a full-stack engineer building web apps with React, TypeScript, Node, and Bun. Projects, experience, and contact.",
+      }
+    : {
+        title: "Umut Şen | Full-Stack Geliştirici",
+        description:
+          "Umut Şen'in portfolyosu: React, TypeScript, Node ve Bun ile web uygulamaları geliştiren full-stack geliştirici. Projeler, deneyim ve iletişim.",
+      };
 ---
-<Layout title="Umut Şen" description="Software developer portfolio" lang={lang}>
+
+<Layout title={meta.title} description={meta.description} lang={lang} image="/og-image.png">
   <InteractiveBackground client:only="react" />
   <div class="max-w-3xl mx-auto transition-all duration-200">
     <Navbar lang={lang} />
@@ -25,7 +39,7 @@ const { lang } = Astro.props;
       <Experience lang={lang} />
       <Projects lang={lang} client:visible />
     </main>
-    <Footer lang={lang} />
+    <Footer />
   </div>
   <BackToTop client:load />
 </Layout>

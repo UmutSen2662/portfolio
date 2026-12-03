@@ -17,12 +17,23 @@ This repository was recently migrated from a React Single Page Application (SPA)
 
 All commands are run from the root of the project, from a terminal:
 
-| Command           | Action                                       |
-| :---------------- | :------------------------------------------- |
-| `npm install`     | Installs dependencies                        |
-| `npm run dev`     | Starts local dev server at `localhost:4321`  |
-| `npm run build`   | Build your production site to `./dist/`      |
-| `npm run preview` | Preview your build locally, before deploying |
+| Command                    | Action                                         |
+| :------------------------- | :--------------------------------------------- |
+| `npm install`              | Installs dependencies                          |
+| `npm run dev`              | Starts local dev server at `localhost:4321`    |
+| `npm run build`            | Build your production site to `./dist/`        |
+| `npm run preview`          | Preview your build locally, before deploying   |
+| `npm run format`           | Format the project with Prettier               |
+| `npm run format:check`     | Check formatting without writing changes       |
+| `npm run sync:screenshots` | Sync screenshots from the pinned project repos |
+
+### Screenshots
+
+Project screenshots live in their own repositories. `scripts/screenshot-sources.json`
+pins the source commit for each project; `npm run sync:screenshots` reads those
+commits, normalizes the images to 1920×1080 WebP, and removes stale generated
+files from `public/images/`. Update the pinned ref when a project's screenshots
+change.
 
 ## 🐳 Deployment (Dokploy & Weak VPS Optimized)
 

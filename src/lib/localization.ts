@@ -10,7 +10,7 @@ export type Poly<T> = T | { en: T; tr: T };
  * A heuristic check: must be an object and have 'en' and 'tr' properties.
  */
 function isLocalized<T>(value: unknown): value is { en: T; tr: T } {
-    return typeof value === "object" && value !== null && "en" in value && "tr" in value;
+  return typeof value === "object" && value !== null && "en" in value && "tr" in value;
 }
 
 /**
@@ -19,14 +19,14 @@ function isLocalized<T>(value: unknown): value is { en: T; tr: T } {
  * If the value is a shared value (primitive or non-localized object), returns it as is.
  */
 export function resolvePoly<T>(value: Poly<T>, lang: Language): T {
-    if (isLocalized<T>(value)) {
-        return value[lang];
-    }
-    return value as T;
+  if (isLocalized<T>(value)) {
+    return value[lang];
+  }
+  return value as T;
 }
 
-import { UI_LABELS } from '@/data/ui';
+import { UI_LABELS } from "@/data/ui";
 
-export function t(lang: Language, key: keyof typeof UI_LABELS['en']): string {
-    return UI_LABELS[lang]?.[key] || UI_LABELS['en'][key];
+export function t(lang: Language, key: keyof (typeof UI_LABELS)["en"]): string {
+  return UI_LABELS[lang]?.[key] || UI_LABELS["en"][key];
 }

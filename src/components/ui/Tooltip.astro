@@ -5,17 +5,15 @@ interface Props {
 }
 
 const { text, class: className } = Astro.props;
+const wrapperClass = ["group relative inline-flex", className].filter(Boolean).join(" ");
 ---
 
-<div class={`group relative flex items-center justify-center ${className || ''}`}>
+<div class={wrapperClass}>
   <slot />
-  <div
-    class="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 rounded-lg bg-ndark-600 border border-nlight-500/10 text-nlight-200 text-sm whitespace-nowrap pointer-events-none transition-opacity duration-150 ease-out opacity-0 group-hover:opacity-100"
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 -translate-y-1 whitespace-nowrap rounded-lg border border-nlight-200/10 bg-ndark-800/95 px-2.5 py-1 text-xs font-medium tracking-wide text-nlight-200 opacity-0 shadow-xl backdrop-blur-sm transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
   >
     {text}
-    <!-- Arrow -->
-    <div
-      class="absolute top-full left-1/2 -translate-x-1/2 -mt-[5px] w-2.5 h-2.5 bg-ndark-600 border-r border-b border-nlight-500/10 rotate-45"
-    ></div>
-  </div>
+  </span>
 </div>

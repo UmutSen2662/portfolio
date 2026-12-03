@@ -1,0 +1,56 @@
+{
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "quality": 88
+  },
+  "projects": {
+    "mono": {
+      "repo": "UmutSen2662/mono",
+      "ref": "e757abe6283c3c5a2b6949d617bddaa037657647",
+      "localPath": "~/projects/mono",
+      "fit": "cover",
+      "images": [
+        { "source": "docs/screenshots/03-game.webp" },
+        { "source": "docs/screenshots/01-home.webp" },
+        { "source": "docs/screenshots/02-lobby.webp" },
+        { "source": "docs/screenshots/04-win.webp" }
+      ]
+    },
+    "bookdrop": {
+      "repo": "UmutSen2662/bookdrop",
+      "ref": "006fbf8710e3d58e1ff1ad8d22ef71b96602f85d",
+      "localPath": "~/projects/bookdrop",
+      "fit": "contain",
+      "background": "auto",
+      "images": [
+        { "source": "docs/screenshots/library.webp" },
+        { "source": "docs/screenshots/metadata.webp" },
+        { "source": "docs/screenshots/settings.webp" },
+        { "source": "docs/screenshots/share.webp" }
+      ]
+    },
+    "scheduler": {
+      "repo": "UmutSen2662/scheduler",
+      "ref": "a455ef5ff5870ee7178e3ccf9da9201b45d6ff7a",
+      "localPath": "~/projects/scheduler",
+      "fit": "cover",
+      "images": [
+        { "source": "docs/screenshots/01-schedule.webp" },
+        { "source": "docs/screenshots/02-exams.webp" },
+        { "source": "docs/screenshots/03-add-course.webp" }
+      ]
+    },
+    "bare-metal-paas": {
+      "repo": "UmutSen2662/bare-metal-paas",
+      "ref": "7283f74f71b94dca84cfc50750b5b1420583921b",
+      "localPath": "~/projects/bare-metal-paas",
+      "fit": "cover",
+      "images": [
+        { "source": "docs/screenshots/01-dashboard.webp" },
+        { "source": "docs/screenshots/02-deploy.webp" },
+        { "source": "docs/screenshots/03-app-details.webp" }
+      ]
+    }
+  }
+}

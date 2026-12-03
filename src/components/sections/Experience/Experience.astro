@@ -4,11 +4,11 @@ import { resolvePoly, t } from "@/lib/localization";
 import ExperienceItem from "./ExperienceItem.astro";
 
 interface Props {
-  lang: 'en' | 'tr';
+  lang: "en" | "tr";
 }
 const { lang } = Astro.props;
 
-const experience = EXPERIENCE.map(e => ({
+const experience = EXPERIENCE.map((e) => ({
   id: e.id,
   company: resolvePoly(e.company, lang),
   role: resolvePoly(e.role, lang),
@@ -18,22 +18,23 @@ const experience = EXPERIENCE.map(e => ({
   technologies: e.technologies,
 }));
 ---
-<section id="experience" class="flex flex-col pt-6 mt-18 gap-8">
-    <h2 class="text-2xl font-bold flex items-center gap-2">
-        <span class="text-primary-400">/</span> {t(lang, "nav.experience")}
-    </h2>
 
-    <div class="relative">
-        <!-- Vertical Line -->
-        <div
-            class="absolute left-2 sm:left-[22px] top-2 bottom-6 w-[3px] bg-gradient-to-b from-ndark-600 via-ndark-600 to-transparent"
-            aria-hidden="true"
-        ></div>
+<section id="experience" aria-labelledby="experience-heading" class="flex flex-col gap-8 pt-20">
+  <h2 id="experience-heading" class="text-2xl font-bold flex items-center gap-2">
+    <span class="text-primary-400">/</span> {t(lang, "nav.experience")}
+  </h2>
 
-        <div class="flex flex-col gap-12">
-            {experience.map((exp) => (
-                <ExperienceItem experience={exp} />
-            ))}
-        </div>
+  <div class="relative">
+    <!-- Vertical Line -->
+    <div
+      class="absolute left-2 sm:left-[22px] top-2 bottom-6 w-[3px] bg-gradient-to-b from-ndark-600 via-ndark-600 to-transparent"
+      aria-hidden="true"
+    ></div>
+
+    <div class="flex flex-col gap-12">
+      {experience.map((exp) => (
+        <ExperienceItem experience={exp} />
+      ))}
     </div>
+  </div>
 </section>

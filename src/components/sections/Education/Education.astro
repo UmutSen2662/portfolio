@@ -4,11 +4,11 @@ import { resolvePoly, t } from "@/lib/localization";
 import EducationCard from "./EducationCard.astro";
 
 interface Props {
-  lang: 'en' | 'tr';
+  lang: "en" | "tr";
 }
 const { lang } = Astro.props;
 
-const education = EDUCATION.map(e => ({
+const education = EDUCATION.map((e) => ({
   id: e.id,
   institution: resolvePoly(e.institution, lang),
   degree: resolvePoly(e.degree, lang),
@@ -19,14 +19,15 @@ const education = EDUCATION.map(e => ({
   honors: resolvePoly(e.honors, lang),
 }));
 ---
-<section id="education" class="flex flex-col gap-4 pt-6">
-    <h2 class="text-2xl font-bold flex items-center gap-2">
-        <span class="text-primary-400">/</span> {t(lang, "nav.education")}
-    </h2>
 
-    <div class="flex flex-col gap-4">
-        {education.map((edu) => (
-            <EducationCard education={edu} />
-        ))}
-    </div>
+<section id="education" aria-labelledby="education-heading" class="flex flex-col gap-8 pt-20">
+  <h2 id="education-heading" class="text-2xl font-bold flex items-center gap-2">
+    <span class="text-primary-400">/</span> {t(lang, "nav.education")}
+  </h2>
+
+  <div class="flex flex-col gap-4">
+    {education.map((edu) => (
+      <EducationCard education={edu} />
+    ))}
+  </div>
 </section>
