@@ -27,6 +27,7 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: #000;
 }
 
 ::selection {
@@ -37,6 +38,8 @@ html {
 body {
   min-height: 100dvh;
   background-color: var(--color-ndark-900);
+  /* Keep the negative-z BulbWall above this background. */
+  isolation: isolate;
   color: var(--color-nlight-200);
   font-family: var(--font-sans);
   scrollbar-width: none;
@@ -50,4 +53,15 @@ img {
   backface-visibility: hidden;
   transform: translateZ(0);
   -webkit-font-smoothing: subpixel-antialiased;
+}
+
+/* Project card ↔ modal morph: ease-in-out instead of the browser's default ease */
+::view-transition-group(*) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 240ms;
 }

@@ -44,7 +44,12 @@ const { class: className } = Astro.props;
     --scroll-shift: 0px;
 
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    /* Large viewport: stay stable while mobile URL bars animate. */
+    height: 100vh;
+    height: 100lvh;
     z-index: -10;
     overflow: hidden;
     pointer-events: none;
@@ -52,6 +57,21 @@ const { class: className } = Astro.props;
     filter: blur(6px);
     transform: translateZ(0);
     will-change: filter;
+  }
+
+  /* Keep the wall black until the first hero measurement is in place. */
+  .bulb-wall__base,
+  .bulb-wall__lod,
+  .bulb-wall__frost,
+  .bulb-wall__grain {
+    visibility: hidden;
+  }
+
+  .bulb-wall[data-ready] .bulb-wall__base,
+  .bulb-wall[data-ready] .bulb-wall__lod,
+  .bulb-wall[data-ready] .bulb-wall__frost,
+  .bulb-wall[data-ready] .bulb-wall__grain {
+    visibility: visible;
   }
 
   /* A hole is an opaque circle in an otherwise transparent mask. */
@@ -210,11 +230,14 @@ const { class: className } = Astro.props;
     let pointerY = -1000;
     let px = 0;
     let py = 0;
+    let disposed = false;
 
     const measureHero = () => {
       if (!hero) return;
 
       const rect = hero.getBoundingClientRect();
+      if (!rect.width && !rect.height) return;
+
       wall.style.setProperty("--hx", `${rect.left + rect.width / 2}px`);
       wall.style.setProperty("--hy", `${rect.top + rect.height / 2}px`);
       wall.style.setProperty("--hw", `${rect.width / 2}px`);
@@ -222,6 +245,8 @@ const { class: className } = Astro.props;
     };
 
     const commit = () => {
+      if (disposed) return;
+
       frame = 0;
 
       if (heroDirty) {
@@ -240,8 +265,14 @@ const { class: className } = Astro.props;
     };
 
     const schedule = () => {
-      if (frame) return;
+      if (disposed || frame) return;
       frame = requestAnimationFrame(commit);
+    };
+
+    const invalidate = () => {
+      if (disposed) return;
+      heroDirty = true;
+      schedule();
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -258,17 +289,16 @@ const { class: className } = Astro.props;
       schedule();
     };
 
-    const onScroll = () => {
-      heroDirty = true;
-      schedule();
-    };
+    const onScroll = invalidate;
+    const onResize = invalidate;
 
-    const onResize = () => {
-      heroDirty = true;
-      schedule();
-    };
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(invalidate);
+    if (hero) observer?.observe(hero);
 
     const cleanup = () => {
+      disposed = true;
+
+      observer?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("scroll", onScroll);
@@ -286,13 +316,13 @@ const { class: className } = Astro.props;
     window.addEventListener("resize", onResize);
     document.addEventListener("astro:before-swap", cleanup, { once: true });
 
+    // Measure synchronously and reveal in the same task, so the CSS default
+    // hero position is never painted.
     commit();
+    wall.dataset.ready = "true";
 
-    // Re-measure once the webfont has settled.
-    document.fonts?.ready.then(() => {
-      heroDirty = true;
-      schedule();
-    });
+    // Fonts can change the hero's size after the first measurement.
+    document.fonts?.ready.then(invalidate);
   };
 
   const init = () => {
