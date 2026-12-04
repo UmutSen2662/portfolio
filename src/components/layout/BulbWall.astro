@@ -1,0 +1,308 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={["bulb-wall", className]} data-bulb-wall aria-hidden="true">
+  <!-- Pinhole layer: dim bulbs everywhere. -->
+  <div class="bulb-wall__base"></div>
+
+  <!-- LOD layers: the holes grow as they get closer to a light source. -->
+  <div class="bulb-wall__lod bulb-wall__lod--1">
+    <div class="bulb-wall__dots"></div>
+  </div>
+  <div class="bulb-wall__lod bulb-wall__lod--2">
+    <div class="bulb-wall__dots"></div>
+  </div>
+  <div class="bulb-wall__lod bulb-wall__lod--3">
+    <div class="bulb-wall__dots"></div>
+  </div>
+  <div class="bulb-wall__lod bulb-wall__lod--4">
+    <div class="bulb-wall__dots"></div>
+  </div>
+
+  <!-- Frosted glass. -->
+  <div class="bulb-wall__frost"></div>
+  <div class="bulb-wall__grain"></div>
+</div>
+
+<style>
+  .bulb-wall {
+    /* Keep --tile in sync with TILE in the script. */
+    --tile: 52px;
+    --mx: -1000px;
+    --my: -1000px;
+    --hx: 50vw;
+    --hy: 34vh;
+    --hw: 16vw;
+    --hh: 9vh;
+    --px: 0;
+    --py: 0;
+    --scroll-shift: 0px;
+
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    pointer-events: none;
+    background: #000;
+    filter: blur(6px);
+    transform: translateZ(0);
+    will-change: filter;
+  }
+
+  /* A hole is an opaque circle in an otherwise transparent mask. */
+  .bulb-wall__base,
+  .bulb-wall__dots {
+    position: absolute;
+    inset: -180px;
+    mask-image: radial-gradient(
+      circle,
+      #000 0 calc(var(--hole, 8px) * 0.3),
+      rgba(0, 0, 0, 0.55) calc(var(--hole, 8px) * 0.65),
+      transparent var(--hole, 8px)
+    );
+    mask-size: var(--tile, 52px) var(--tile, 52px);
+    -webkit-mask-image: radial-gradient(
+      circle,
+      #000 0 calc(var(--hole, 8px) * 0.3),
+      rgba(0, 0, 0, 0.55) calc(var(--hole, 8px) * 0.65),
+      transparent var(--hole, 8px)
+    );
+    -webkit-mask-size: var(--tile, 52px) var(--tile, 52px);
+    transform: translate3d(
+      calc(var(--px) * -10px),
+      calc(var(--py) * -10px + var(--scroll-shift)),
+      0
+    );
+  }
+
+  .bulb-wall__base {
+    --hole: 8px;
+    background-color: rgba(180, 120, 20, 0.3);
+    mix-blend-mode: screen;
+  }
+
+  .bulb-wall__lod {
+    /* The hero light is a soft-edged rectangle, not an ellipse. */
+    --hero-w: calc(var(--hw, 16vw) * 2 + var(--h-reach, 50px) * 2);
+    --hero-h: calc(var(--hh, 9vh) * 2 + var(--h-reach, 50px) * 2);
+    --hero-x: calc(var(--hx, 50vw) - var(--hw, 16vw) - var(--h-reach, 50px));
+    --hero-y: calc(var(--hy, 34vh) - var(--hh, 9vh) - var(--h-reach, 50px));
+
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: screen;
+    mask-image:
+      radial-gradient(
+        circle var(--p-reach, 92px) at var(--mx, -1000px) var(--my, -1000px),
+        #000 20%,
+        transparent 100%
+      ),
+      linear-gradient(to right, transparent 0, #000 var(--h-reach, 50px)),
+      linear-gradient(to left, transparent 0, #000 var(--h-reach, 50px)),
+      linear-gradient(to bottom, transparent 0, #000 var(--h-reach, 50px)),
+      linear-gradient(to top, transparent 0, #000 var(--h-reach, 50px));
+    mask-size:
+      auto,
+      var(--hero-w) var(--hero-h),
+      var(--hero-w) var(--hero-h),
+      var(--hero-w) var(--hero-h),
+      var(--hero-w) var(--hero-h);
+    mask-position:
+      0 0,
+      var(--hero-x) var(--hero-y),
+      var(--hero-x) var(--hero-y),
+      var(--hero-x) var(--hero-y),
+      var(--hero-x) var(--hero-y);
+    mask-repeat: no-repeat;
+    mask-composite: add, intersect, intersect, intersect, add;
+    -webkit-mask-image:
+      radial-gradient(
+        circle var(--p-reach, 92px) at var(--mx, -1000px) var(--my, -1000px),
+        #000 20%,
+        transparent 100%
+      ),
+      linear-gradient(to right, transparent 0, #000 var(--h-reach, 50px)),
+      linear-gradient(to left, transparent 0, #000 var(--h-reach, 50px)),
+      linear-gradient(to bottom, transparent 0, #000 var(--h-reach, 50px)),
+      linear-gradient(to top, transparent 0, #000 var(--h-reach, 50px));
+    -webkit-mask-size:
+      auto,
+      var(--hero-w) var(--hero-h),
+      var(--hero-w) var(--hero-h),
+      var(--hero-w) var(--hero-h),
+      var(--hero-w) var(--hero-h);
+    -webkit-mask-position:
+      0 0,
+      var(--hero-x) var(--hero-y),
+      var(--hero-x) var(--hero-y),
+      var(--hero-x) var(--hero-y),
+      var(--hero-x) var(--hero-y);
+    -webkit-mask-repeat: no-repeat;
+  }
+
+  .bulb-wall__dots {
+    background-color: var(--dot);
+  }
+
+  .bulb-wall__lod--1 {
+    --hole: 9px;
+    --p-reach: 120px;
+    --h-reach: 60px;
+    --dot: rgba(180, 120, 20, 0.3);
+  }
+
+  .bulb-wall__lod--2 {
+    --hole: 12px;
+    --p-reach: 80px;
+    --h-reach: 40px;
+    --dot: rgba(180, 120, 20, 0.3);
+  }
+
+  .bulb-wall__lod--3 {
+    --hole: 15px;
+    --p-reach: 50px;
+    --h-reach: 25px;
+    --dot: rgba(180, 120, 20, 0.3);
+  }
+
+  .bulb-wall__lod--4 {
+    --hole: 18px;
+    --p-reach: 30px;
+    --h-reach: 15px;
+    --dot: rgba(180, 120, 20, 0.3);
+  }
+
+  /* A black vignette only; no warm surface tint. */
+  .bulb-wall__frost {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 38%, transparent 35%, rgba(0, 0, 0, 0.3) 100%);
+  }
+
+  .bulb-wall__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.04;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+</style>
+
+<script>
+  const TILE = 52;
+  const initialized = new WeakSet<HTMLElement>();
+
+  const setup = (wall: HTMLElement) => {
+    const hero = document.querySelector<HTMLElement>('[data-attractor="true"]');
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    const parallaxEnabled = !reduceMotion && !coarsePointer;
+
+    let frame = 0;
+    let heroDirty = true;
+    let pointerX = -1000;
+    let pointerY = -1000;
+    let px = 0;
+    let py = 0;
+
+    const measureHero = () => {
+      if (!hero) return;
+
+      const rect = hero.getBoundingClientRect();
+      wall.style.setProperty("--hx", `${rect.left + rect.width / 2}px`);
+      wall.style.setProperty("--hy", `${rect.top + rect.height / 2}px`);
+      wall.style.setProperty("--hw", `${rect.width / 2}px`);
+      wall.style.setProperty("--hh", `${rect.height / 2}px`);
+    };
+
+    const commit = () => {
+      frame = 0;
+
+      if (heroDirty) {
+        measureHero();
+        heroDirty = false;
+      }
+
+      wall.style.setProperty("--mx", `${pointerX}px`);
+      wall.style.setProperty("--my", `${pointerY}px`);
+      wall.style.setProperty("--px", parallaxEnabled ? px.toFixed(3) : "0");
+      wall.style.setProperty("--py", parallaxEnabled ? py.toFixed(3) : "0");
+      wall.style.setProperty(
+        "--scroll-shift",
+        parallaxEnabled ? `${-((window.scrollY * 0.06) % TILE)}px` : "0px",
+      );
+    };
+
+    const schedule = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(commit);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      px = (event.clientX / window.innerWidth) * 10 - 1;
+      py = (event.clientY / window.innerHeight) * 10 - 1;
+      schedule();
+    };
+
+    const onPointerLeave = () => {
+      pointerX = -1000;
+      pointerY = -1000;
+      schedule();
+    };
+
+    const onScroll = () => {
+      heroDirty = true;
+      schedule();
+    };
+
+    const onResize = () => {
+      heroDirty = true;
+      schedule();
+    };
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+
+      if (frame) cancelAnimationFrame(frame);
+    };
+
+    if (parallaxEnabled) {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("pointerleave", onPointerLeave);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+    document.addEventListener("astro:before-swap", cleanup, { once: true });
+
+    commit();
+
+    // Re-measure once the webfont has settled.
+    document.fonts?.ready.then(() => {
+      heroDirty = true;
+      schedule();
+    });
+  };
+
+  const init = () => {
+    document.querySelectorAll<HTMLElement>("[data-bulb-wall]").forEach((wall) => {
+      if (initialized.has(wall)) return;
+      initialized.add(wall);
+      setup(wall);
+    });
+  };
+
+  init();
+  document.addEventListener("astro:page-load", init);
+</script>

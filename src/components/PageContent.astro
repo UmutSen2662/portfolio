@@ -7,7 +7,7 @@ import Education from "@/components/sections/Education/Education.astro";
 import Experience from "@/components/sections/Experience/Experience.astro";
 import { Projects } from "@/components/sections/Projects/Projects";
 import Footer from "@/components/layout/Footer.astro";
-import { InteractiveBackground } from "@/components/layout/InteractiveBackground";
+import BulbWall from "@/components/layout/BulbWall.astro";
 import { BackToTop } from "@/components/layout/BackToTop";
 
 interface Props {
@@ -30,7 +30,7 @@ const meta =
 ---
 
 <Layout title={meta.title} description={meta.description} lang={lang} image="/og-image.png">
-  <InteractiveBackground client:only="react" />
+  <BulbWall />
   <div class="max-w-3xl mx-auto transition-all duration-200">
     <Navbar lang={lang} />
     <main class="flex flex-col mx-4 pb-20">

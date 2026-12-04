@@ -7,7 +7,8 @@ This repository was recently migrated from a React Single Page Application (SPA)
 ## 🚀 Architecture Highlights
 
 - **Astro Static Site Generation (SSG)**: The vast majority of the website is pre-rendered into pure HTML/CSS at build-time, drastically improving load times and SEO.
-- **React Islands (`client:visible` / `client:only="react"`)**: Interactive components (like the Projects carousel, the Interactive Background, and the Back To Top button) are strategically hydrated only when needed, keeping the JavaScript payload minimal.
+- **CSS Bulb Wall Background**: The incandescent-bulb backdrop is a CSS/DOM composition driven by a tiny vanilla script. No canvas and no React; it repaints only on pointer or scroll input.
+- **React Islands (`client:visible` / `client:load`)**: The Projects carousel and the Back To Top button are hydrated only when needed, keeping the JavaScript payload minimal.
 - **Tailwind CSS v4**: Utility-first styling.
 - **Native Internationalization (i18n)**: Multi-language support (`/en/` and `/tr/`) using Astro's built-in routing and View Transitions (`ClientRouter`) for a seamless, SPA-like navigation experience without full page reloads.
 - **Build-Time Localization**: Replaced heavy React Context providers with build-time data resolution scripts.
