@@ -6,11 +6,17 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<div class:list={["bulb-wall", className]} data-bulb-wall aria-hidden="true">
+<div
+  class:list={["bulb-wall", className]}
+  data-bulb-wall
+  id="bulb-wall"
+  aria-hidden="true"
+  transition:persist
+>
   <!-- Pinhole layer: dim bulbs everywhere. -->
   <div class="bulb-wall__base"></div>
 
-  <!-- LOD layers: the holes grow as they get closer to a light source. -->
+  <!-- LOD layers: the dots grow as they get closer to a light source. -->
   <div class="bulb-wall__lod bulb-wall__lod--1">
     <div class="bulb-wall__dots"></div>
   </div>
@@ -54,9 +60,7 @@ const { class: className } = Astro.props;
     overflow: hidden;
     pointer-events: none;
     background: #000;
-    filter: blur(6px);
     transform: translateZ(0);
-    will-change: filter;
   }
 
   /* Keep the wall black until the first hero measurement is in place. */
@@ -74,24 +78,15 @@ const { class: className } = Astro.props;
     visibility: visible;
   }
 
-  /* A hole is an opaque circle in an otherwise transparent mask. */
+  /* Each tile reveals one soft dot in an otherwise empty mask. */
   .bulb-wall__base,
   .bulb-wall__dots {
     position: absolute;
-    inset: -180px;
-    mask-image: radial-gradient(
-      circle,
-      #000 0 calc(var(--hole, 8px) * 0.3),
-      rgba(0, 0, 0, 0.55) calc(var(--hole, 8px) * 0.65),
-      transparent var(--hole, 8px)
-    );
+    /* 180px minus a whole tile: same dot phase, far less masked area. */
+    inset: -128px;
+    mask-image: var(--dot-mask);
     mask-size: var(--tile, 52px) var(--tile, 52px);
-    -webkit-mask-image: radial-gradient(
-      circle,
-      #000 0 calc(var(--hole, 8px) * 0.3),
-      rgba(0, 0, 0, 0.55) calc(var(--hole, 8px) * 0.65),
-      transparent var(--hole, 8px)
-    );
+    -webkit-mask-image: var(--dot-mask);
     -webkit-mask-size: var(--tile, 52px) var(--tile, 52px);
     transform: translate3d(
       calc(var(--px) * -10px),
@@ -100,10 +95,26 @@ const { class: className } = Astro.props;
     );
   }
 
+  /*
+   * The old 6px blur is baked into each dot profile, so the layers no longer
+   * need a fullscreen filter. Stops are the measured radial falloff.
+   */
   .bulb-wall__base {
-    --hole: 8px;
+    --dot-mask: radial-gradient(
+      circle,
+      rgba(0, 0, 0, 0.324) 0px,
+      rgba(0, 0, 0, 0.313) 2px,
+      rgba(0, 0, 0, 0.284) 4px,
+      rgba(0, 0, 0, 0.24) 6px,
+      rgba(0, 0, 0, 0.189) 8px,
+      rgba(0, 0, 0, 0.137) 10px,
+      rgba(0, 0, 0, 0.092) 12px,
+      rgba(0, 0, 0, 0.042) 15px,
+      rgba(0, 0, 0, 0.014) 18px,
+      rgba(0, 0, 0, 0.003) 21px,
+      transparent 24px
+    );
     background-color: rgba(180, 120, 20, 0.3);
-    mix-blend-mode: screen;
   }
 
   .bulb-wall__lod {
@@ -115,7 +126,6 @@ const { class: className } = Astro.props;
 
     position: absolute;
     inset: 0;
-    mix-blend-mode: screen;
     mask-image:
       radial-gradient(
         circle var(--p-reach, 92px) at var(--mx, -1000px) var(--my, -1000px),
@@ -170,31 +180,118 @@ const { class: className } = Astro.props;
   }
 
   .bulb-wall__lod--1 {
-    --hole: 9px;
+    --dot-mask: radial-gradient(
+      circle,
+      rgba(0, 0, 0, 0.391) 0px,
+      rgba(0, 0, 0, 0.379) 2px,
+      rgba(0, 0, 0, 0.344) 4px,
+      rgba(0, 0, 0, 0.294) 6px,
+      rgba(0, 0, 0, 0.234) 8px,
+      rgba(0, 0, 0, 0.173) 10px,
+      rgba(0, 0, 0, 0.118) 12px,
+      rgba(0, 0, 0, 0.056) 15px,
+      rgba(0, 0, 0, 0.021) 18px,
+      rgba(0, 0, 0, 0.005) 21px,
+      transparent 24px
+    );
     --p-reach: 120px;
     --h-reach: 60px;
     --dot: rgba(180, 120, 20, 0.3);
   }
 
   .bulb-wall__lod--2 {
-    --hole: 12px;
+    --dot-mask: radial-gradient(
+      circle,
+      rgba(0, 0, 0, 0.589) 0px,
+      rgba(0, 0, 0, 0.573) 2px,
+      rgba(0, 0, 0, 0.529) 4px,
+      rgba(0, 0, 0, 0.462) 6px,
+      rgba(0, 0, 0, 0.382) 8px,
+      rgba(0, 0, 0, 0.297) 10px,
+      rgba(0, 0, 0, 0.217) 12px,
+      rgba(0, 0, 0, 0.118) 15px,
+      rgba(0, 0, 0, 0.054) 18px,
+      rgba(0, 0, 0, 0.019) 21px,
+      transparent 24px
+    );
     --p-reach: 80px;
     --h-reach: 40px;
     --dot: rgba(180, 120, 20, 0.3);
   }
 
   .bulb-wall__lod--3 {
-    --hole: 15px;
+    --dot-mask: radial-gradient(
+      circle,
+      rgba(0, 0, 0, 0.757) 0px,
+      rgba(0, 0, 0, 0.741) 2px,
+      rgba(0, 0, 0, 0.695) 4px,
+      rgba(0, 0, 0, 0.623) 6px,
+      rgba(0, 0, 0, 0.534) 8px,
+      rgba(0, 0, 0, 0.436) 10px,
+      rgba(0, 0, 0, 0.339) 12px,
+      rgba(0, 0, 0, 0.208) 15px,
+      rgba(0, 0, 0, 0.11) 18px,
+      rgba(0, 0, 0, 0.049) 21px,
+      transparent 24px
+    );
     --p-reach: 50px;
     --h-reach: 25px;
     --dot: rgba(180, 120, 20, 0.3);
   }
 
   .bulb-wall__lod--4 {
-    --hole: 18px;
+    --dot-mask: radial-gradient(
+      circle,
+      rgba(0, 0, 0, 0.885) 0px,
+      rgba(0, 0, 0, 0.87) 2px,
+      rgba(0, 0, 0, 0.828) 4px,
+      rgba(0, 0, 0, 0.761) 6px,
+      rgba(0, 0, 0, 0.675) 8px,
+      rgba(0, 0, 0, 0.576) 10px,
+      rgba(0, 0, 0, 0.472) 12px,
+      rgba(0, 0, 0, 0.32) 15px,
+      rgba(0, 0, 0, 0.193) 18px,
+      rgba(0, 0, 0, 0.101) 21px,
+      transparent 24px
+    );
     --p-reach: 30px;
     --h-reach: 15px;
     --dot: rgba(180, 120, 20, 0.3);
+  }
+
+  /*
+   * Touch: the light's offset is derived from the scroll timeline, so the
+   * compositor keeps it in sync during flings. The dot layer runs the inverse
+   * animation, which keeps its grid locked to the fixed viewport.
+   */
+  @keyframes bulb-wall-light {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-1 * var(--scroll-range, 0px)));
+    }
+  }
+
+  @keyframes bulb-wall-grid {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(var(--scroll-range, 0px));
+    }
+  }
+
+  .bulb-wall[data-light="scroll"] .bulb-wall__lod {
+    animation: bulb-wall-light linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(root block);
+  }
+
+  .bulb-wall[data-light="scroll"] .bulb-wall__dots {
+    animation: bulb-wall-grid linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(root block);
   }
 
   /* A black vignette only; no warm surface tint. */
@@ -216,63 +313,107 @@ const { class: className } = Astro.props;
 
 <script>
   const TILE = 52;
-  const initialized = new WeakSet<HTMLElement>();
 
   const setup = (wall: HTMLElement) => {
-    const hero = document.querySelector<HTMLElement>('[data-attractor="true"]');
+    let hero = document.querySelector<HTMLElement>('[data-attractor="true"]');
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const parallaxEnabled = !reduceMotion && !coarsePointer;
+    // On touch, drive the light from a scroll timeline so the compositor keeps
+    // it in sync during flings instead of trailing the main thread.
+    const scrollTimeline =
+      coarsePointer &&
+      !reduceMotion &&
+      typeof CSS !== "undefined" &&
+      CSS.supports("animation-timeline", "scroll()");
 
-    let frame = 0;
-    let heroDirty = true;
+    let disposed = false;
+    let lastWidth = window.innerWidth;
+    let scrollFrame = 0;
+    let pointerFrame = 0;
+    // Dropped at runtime if the scroll timeline turns out not to drive anything.
+    let useTimeline = scrollTimeline;
+
+    // Document-space hero box, re-measured only when the layout changes.
+    let heroCenterY = 0;
+
+    // Repainting is only worth it while the hero can still be seen.
+    let tracking = false;
+    const TRACK_MARGIN = 80;
+
     let pointerX = -1000;
     let pointerY = -1000;
     let px = 0;
     let py = 0;
-    let disposed = false;
 
     const measureHero = () => {
-      if (!hero) return;
+      if (!hero) return false;
 
       const rect = hero.getBoundingClientRect();
-      if (!rect.width && !rect.height) return;
+      if (!rect.width && !rect.height) return false;
 
-      wall.style.setProperty("--hx", `${rect.left + rect.width / 2}px`);
-      wall.style.setProperty("--hy", `${rect.top + rect.height / 2}px`);
+      const centerX = rect.left + rect.width / 2;
+      heroCenterY = rect.top + window.scrollY + rect.height / 2;
+
+      wall.style.setProperty("--hx", `${centerX}px`);
       wall.style.setProperty("--hw", `${rect.width / 2}px`);
       wall.style.setProperty("--hh", `${rect.height / 2}px`);
+      return true;
     };
 
-    const commit = () => {
-      if (disposed) return;
+    // Scrolling only moves the light vertically, and the geometry is cached.
+    // With a scroll timeline the offset is the scroll range, applied by CSS.
+    const applyPosition = () => {
+      wall.style.setProperty(
+        "--hy",
+        `${Math.round(useTimeline ? heroCenterY : heroCenterY - window.scrollY)}px`,
+      );
 
-      frame = 0;
-
-      if (heroDirty) {
-        measureHero();
-        heroDirty = false;
+      if (useTimeline) {
+        const doc = document.documentElement;
+        wall.style.setProperty(
+          "--scroll-range",
+          `${Math.max(0, doc.scrollHeight - doc.clientHeight)}px`,
+        );
+        return;
       }
 
-      wall.style.setProperty("--mx", `${pointerX}px`);
-      wall.style.setProperty("--my", `${pointerY}px`);
-      wall.style.setProperty("--px", parallaxEnabled ? px.toFixed(3) : "0");
-      wall.style.setProperty("--py", parallaxEnabled ? py.toFixed(3) : "0");
       wall.style.setProperty(
         "--scroll-shift",
         parallaxEnabled ? `${-((window.scrollY * 0.06) % TILE)}px` : "0px",
       );
     };
 
-    const schedule = () => {
-      if (disposed || frame) return;
-      frame = requestAnimationFrame(commit);
+    const commitScroll = () => {
+      scrollFrame = 0;
+      if (disposed || !tracking) return;
+      applyPosition();
+    };
+
+    const scheduleScroll = () => {
+      if (disposed || scrollFrame || !tracking) return;
+      scrollFrame = requestAnimationFrame(commitScroll);
+    };
+
+    const commitPointer = () => {
+      pointerFrame = 0;
+      if (disposed) return;
+
+      wall.style.setProperty("--mx", `${pointerX}px`);
+      wall.style.setProperty("--my", `${pointerY}px`);
+      wall.style.setProperty("--px", parallaxEnabled ? px.toFixed(3) : "0");
+      wall.style.setProperty("--py", parallaxEnabled ? py.toFixed(3) : "0");
+    };
+
+    const schedulePointer = () => {
+      if (disposed || pointerFrame) return;
+      pointerFrame = requestAnimationFrame(commitPointer);
     };
 
     const invalidate = () => {
       if (disposed) return;
-      heroDirty = true;
-      schedule();
+      measureHero();
+      applyPosition();
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -280,59 +421,174 @@ const { class: className } = Astro.props;
       pointerY = event.clientY;
       px = (event.clientX / window.innerWidth) * 10 - 1;
       py = (event.clientY / window.innerHeight) * 10 - 1;
-      schedule();
+      schedulePointer();
     };
 
     const onPointerLeave = () => {
       pointerX = -1000;
       pointerY = -1000;
-      schedule();
+      schedulePointer();
     };
 
-    const onScroll = invalidate;
-    const onResize = invalidate;
+    const onScroll = scheduleScroll;
 
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(invalidate);
-    if (hero) observer?.observe(hero);
+    const onResize = () => {
+      // Mobile URL bars resize the viewport while scrolling. The hero is
+      // vh-sized and the wall is lvh-sized, so a height-only change moves
+      // neither: only a width change can move the light.
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      invalidate();
+    };
+
+    const resizeObserver =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(invalidate);
+    if (hero) resizeObserver?.observe(hero);
+
+    const enableJsScroll = () => {
+      useTimeline = false;
+      delete wall.dataset.light;
+      window.addEventListener("scroll", onScroll, { passive: true });
+      invalidate();
+    };
+
+    // A scroll timeline that never advances would leave the light parked at the
+    // top. Check once the user has actually scrolled, then fall back to JS.
+    const verifyTimeline = () => {
+      if (disposed || !useTimeline || window.scrollY < 150) return;
+
+      window.removeEventListener("scroll", verifyTimeline);
+      setTimeout(() => {
+        if (disposed || !useTimeline || typeof DOMMatrixReadOnly === "undefined") return;
+
+        const lod = wall.querySelector<HTMLElement>(".bulb-wall__lod");
+        const transform = lod ? getComputedStyle(lod).transform : "none";
+        const offset = transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
+        if (Math.abs(offset + window.scrollY) > 20) enableJsScroll();
+      }, 150);
+    };
+
+    // The timeline maps scroll progress onto the full scroll range, so the
+    // range has to follow content growth (projects load in, modals, fonts).
+    const pageObserver =
+      typeof ResizeObserver === "undefined" || !scrollTimeline
+        ? null
+        : new ResizeObserver(invalidate);
+    pageObserver?.observe(document.body);
+
+    // Stop updating once the hero (plus the light's reach) leaves the viewport.
+    const visibilityObserver =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(
+            (entries) => {
+              const entry = entries[entries.length - 1];
+              if (!entry) return;
+
+              tracking = entry.isIntersecting;
+              if (tracking && !useTimeline) scheduleScroll();
+            },
+            { rootMargin: `${TRACK_MARGIN}px 0px ${TRACK_MARGIN}px 0px` },
+          );
+    if (hero) visibilityObserver?.observe(hero);
 
     const cleanup = () => {
       disposed = true;
 
-      observer?.disconnect();
+      resizeObserver?.disconnect();
+      pageObserver?.disconnect();
+      visibilityObserver?.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", verifyTimeline);
       window.removeEventListener("resize", onResize);
 
-      if (frame) cancelAnimationFrame(frame);
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
+      if (pointerFrame) cancelAnimationFrame(pointerFrame);
     };
 
+    window.addEventListener("resize", onResize);
+    if (useTimeline) {
+      window.addEventListener("scroll", verifyTimeline, { passive: true });
+    } else {
+      window.addEventListener("scroll", onScroll, { passive: true });
+    }
     if (parallaxEnabled) {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       document.addEventListener("pointerleave", onPointerLeave);
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize);
-    document.addEventListener("astro:before-swap", cleanup, { once: true });
+    if (useTimeline) wall.dataset.light = "scroll";
 
     // Measure synchronously and reveal in the same task, so the CSS default
     // hero position is never painted.
-    commit();
+    if (measureHero()) {
+      const rect = hero.getBoundingClientRect();
+      tracking = rect.bottom > -TRACK_MARGIN && rect.top < window.innerHeight + TRACK_MARGIN;
+      applyPosition();
+    }
+    commitPointer();
     wall.dataset.ready = "true";
 
     // Fonts can change the hero's size after the first measurement.
     document.fonts?.ready.then(invalidate);
+
+    // The wall is persisted across navigations, so the hero it measured is
+    // replaced on the next page: re-bind to the new one and re-measure.
+    const rebind = () => {
+      if (disposed) return;
+
+      hero = document.querySelector<HTMLElement>('[data-attractor="true"]');
+
+      resizeObserver?.disconnect();
+      visibilityObserver?.disconnect();
+      pageObserver?.disconnect();
+      if (hero) {
+        resizeObserver?.observe(hero);
+        visibilityObserver?.observe(hero);
+      }
+      pageObserver?.observe(document.body);
+
+      if (!measureHero()) return;
+
+      const rect = hero.getBoundingClientRect();
+      tracking = rect.bottom > -TRACK_MARGIN && rect.top < window.innerHeight + TRACK_MARGIN;
+      applyPosition();
+      wall.dataset.ready = "true";
+    };
+
+    return { rebind, dispose: cleanup };
   };
 
+  type WallController = { rebind: () => void; dispose: () => void };
+  const controllers = new Map<HTMLElement, WallController>();
+  const walls = new Set<HTMLElement>();
+
   const init = () => {
-    document.querySelectorAll<HTMLElement>("[data-bulb-wall]").forEach((wall) => {
-      if (initialized.has(wall)) return;
-      initialized.add(wall);
-      setup(wall);
-    });
+    const live = new Set(document.querySelectorAll<HTMLElement>("[data-bulb-wall]"));
+
+    // A persisted wall that the new page does not have is finished.
+    for (const wall of walls) {
+      if (live.has(wall)) continue;
+      controllers.get(wall)?.dispose();
+      controllers.delete(wall);
+      walls.delete(wall);
+    }
+
+    for (const wall of live) {
+      const controller = controllers.get(wall);
+      if (controller) {
+        controller.rebind();
+        continue;
+      }
+
+      controllers.set(wall, setup(wall));
+      walls.add(wall);
+    }
   };
 
   init();
+  document.addEventListener("astro:after-swap", init);
   document.addEventListener("astro:page-load", init);
 </script>
